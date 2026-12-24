@@ -1,0 +1,18 @@
+{
+  "enableArtifact": false,
+  "disableWorkflows": true,
+  "disableBundledSkills": true,
+  "includeGitInstructions": false,
+  "autoMemoryEnabled": false,
+  "permissions": {
+    "deny": [
+      "PowerShell",
+      "AskUserQuestion",
+      "ScheduleWakeup",
+      "ReportFindings"
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_DISABLE_CFC_PROMPT": "1"
+  }
+}

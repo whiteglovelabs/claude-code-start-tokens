@@ -1,0 +1,43 @@
+how,change,tokens before the first answer,difference
+alone,plain start,35865,0
+alone,enableArtifact: false,29613,-6252
+alone,disableWorkflows: true,33717,-2148
+alone,disableBundledSkills: true,39280,3415
+alone,includeGitInstructions: false,35344,-521
+alone,autoMemoryEnabled: false,34965,-900
+alone,disableAutoMode: disable,35735,-130
+alone,disableAgentView: true,35816,-49
+alone,disableRemoteControl: true,35850,-15
+alone,attribution with empty commit and pr,35655,-210
+alone,syncClaudeAiSkills: false,35865,0
+alone,syncClaudeAiPlugins: false,35865,0
+alone,deny PowerShell,32031,-3834
+alone,deny Agent,32576,-3289
+alone,deny ScheduleWakeup,34262,-1603
+alone,deny AskUserQuestion,34389,-1476
+alone,deny Grep,34538,-1327
+alone,deny Workflow,33795,-2070
+alone,deny ReportFindings,34924,-941
+alone,deny ListAgents,35219,-646
+alone,deny Glob,35583,-282
+alone,deny EnterPlanMode,35856,-9
+alone,deny ExitPlanMode,35856,-9
+alone,deny NotebookEdit,35857,-8
+alone,deny Skill,38496,2631
+alone,--no-chrome,33350,-2515
+alone,CLAUDE_CODE_DISABLE_CFC_PROMPT=1,34124,-1741
+alone,CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1,35389,-476
+alone,CLAUDE_CODE_DISABLE_CRON=1,35717,-148
+alone,CLAUDE_CODE_DISABLE_ADVISOR_TOOL=1,35865,0
+alone,CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0,47950,12085
+alone,ENABLE_TOOL_SEARCH=false,86467,50602
+alone,claude -p instead of the terminal,25621,-10244
+together,disableWorkflows and disableBundledSkills,30651,-5214
+added up,1 enableArtifact false,29613,-6252
+added up,2 disableWorkflows,27465,-8400
+added up,3 disableBundledSkills,24399,-11466
+added up,4 deny PowerShell,20565,-15300
+added up,5 deny AskUserQuestion; ScheduleWakeup; ReportFindings,16545,-19320
+added up,6 CLAUDE_CODE_DISABLE_CFC_PROMPT=1,14983,-20882
+added up,7 includeGitInstructions false,14462,-21403
+added up,8 autoMemoryEnabled false,13562,-22303
