@@ -35,4 +35,13 @@ jobs:
           if npx -y "$WHAT" 2.1.353 2.1.9999 > "$RUNNER_TEMP/none"; then exit 1; fi
           test ! -s "$RUNNER_TEMP/none"
           test -z "$(ls -A)"
+          # Stopped half way, or done: no program and no folder stays.
+          if [ "$RUNNER_OS" != Windows ]; then
+            r=${WHAT#github:}; git clone -q "https://github.com/${r%#*}" "$RUNNER_TEMP/clone"; git -C "$RUNNER_TEMP/clone" checkout -q "${r#*#}"
+            node -e 'const c = require("node:child_process").spawn("node", [process.argv[1], "2.1.353", "2.1.356"], { stdio: "inherit" }); setTimeout(() => c.kill("SIGINT"), 9000); c.on("exit", (n) => process.exit(n === 130 ? 0 : 1))' "$RUNNER_TEMP/clone/compare.mjs"
+            sleep 2
+            if pgrep -fl 'claude.*claude-opus'; then exit 1; fi
+          fi
+          tmp=$(node -p 'require("node:os").tmpdir()')
+          if ls -d "$tmp"/claude-compare-* /tmp/claude-start-* /d/claude-start-* 2>/dev/null; then exit 1; fi
           were | diff "$RUNNER_TEMP/before" -

@@ -8,7 +8,7 @@ The version you have, then the one you think of. Both get the same commands and 
 
 ```
 Characters sent for the same work            2.1.346      2.1.347
-start of a session                            @A        @B  @C
+start of a session                            65,717       65,867  +150 (+0.2%)
   ...
 shell: 19k output                             19,199       19,199
 shell: 64k output                              2,228        2,228
@@ -17,7 +17,7 @@ Read: 4000 lines                              90,524      182,156  +91,632 (+101
   ...
 instruction files loaded: the same 8 in both
 
-Update, and set "env": { "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "25000" } in ~/.claude/settings.json: [...]
+Update, and set "env": { "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "25000" } in ~/.claude/settings.json: without it Read: 4000 lines sends 182,156 characters instead of 90,524, with it 90,524 (Claude reads a long file in more pages).
 ```
 
 Without versions it compares the one you have installed with the newest. No model answers and nothing is billed: a stand-in for the API on your computer asks for each step. It needs Node 22, git and `openssl` (Git for Windows brings one), fetches about 200 MB from npm and takes about half a minute after that. It runs in a folder and a home of its own, so your settings, login and sessions are not read or changed. One question leaves your computer: Claude Code asks Anthropic which features are switched on, here with a made-up key.
@@ -26,13 +26,15 @@ Most people need not run it: [`after.csv`](after.csv) has the same rows for ever
 
 ## An update ate my weekly limit. Was it the program?
 
-People [report](https://github.com/anthropics/claude-code/issues/116934) shell results 3 to 7 times longer since 2.1.346. We gave @N versions, 2.1.280 to 2.1.358, the same work (December 25, 2026):
+People [report](https://github.com/anthropics/claude-code/issues/116934) shell results 3 to 7 times longer since 2.1.346. We gave 71 versions, 2.1.280 to 2.1.358, the same work (December 25, 2026):
 
-- **The same shell command brings back the same output**, to the character, in every version since @S. If your shell results grew, Claude ran other commands: longer ones, or more in one call. A pin undoes that only as far as the version's instructions to Claude cause it, and this test can't see that. The model also changes on its own dates.
+- **The same shell command brings back the same output**, to the character, in every version. The one exception is a failed command with a long output: 2.1.285 to 2.1.301 sent 375 characters of it, all others about 10,000. If your shell results grew, look at what Claude runs: longer commands, or more of them in one call. That is the model's choice. A version's instructions, a new model or your work can change it, and this test can't tell which, so we can't promise that going back helps.
 - **Reading one long file whole doubled in 2.1.347**: up to 182,156 characters for our file of 4,000 lines, where 2.1.346 stopped at 90,524. `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS=25000` puts the old limit back, tested in each version. It only matters if Claude reads long files whole: in 4,339 reads of our own sessions, one was above the old limit.
-@F- **The start** (instructions and tool texts) moves by a few percent from one version to the next.
+- **The start** (instructions and tool texts) grew by 18% over those 71 versions, never by more than 3% in one step.
 
-What helps when Claude asks for more: a line in your CLAUDE.md to print the lines it needs and not whole files, and `"bashOutputMaxChars"` below its 30,000 (2.1.261 or later), so that long output goes to a file with a short preview.
+Two things to try when Claude asks for more, neither measured here: a line in your CLAUDE.md to print the lines it needs and not whole files, and `"bashOutputMaxChars"` below its 30,000 (2.1.261 or later). Longer output then goes to a file with a short preview, which costs a second read when Claude needs the rest.
+
+**How the last line is chosen.** A row counts as grown from 10% and 1,000 characters on. Nothing grew: update. A setting undoes it, tried in that same version: set this. Otherwise, or when other instruction files load: wait, with the way to stay on yours. The steps ran the same on Windows 11 and on GitHub's Windows, macOS and Linux machines. They cover the shell, Read and Grep with default settings, not MCP servers or subagents.
 
 ## Be told after an update
 

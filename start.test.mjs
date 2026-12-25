@@ -43,10 +43,11 @@ test('the first main call is read, a side call before it is not', (t) => {
   assert.match(table(first(dir)), /^432 tokens/);
 });
 
-test('nothing of the conversation stays on disk, also when claude is not there', () => {
-  const left = () => readdirSync(tmpdir()).filter((f) => f.startsWith('claude-start-')).length, before = left();
-  assert.throws(() => execFileSync(process.execPath, ['start.mjs'], { env: { ...process.env, PATH: '', Path: '' }, stdio: 'pipe', timeout: 20_000 }), /did not start/);
-  assert.equal(left(), before);
+test('nothing of the conversation stays on disk, also when claude is not there', (t) => {
+  const own = mkdtempSync(join(tmpdir(), 'start-test-'));
+  t.after(() => rmSync(own, { recursive: true, force: true }));
+  assert.throws(() => execFileSync(process.execPath, ['start.mjs'], { env: { ...process.env, PATH: '', Path: '', TMPDIR: own, TEMP: own, TMP: own }, stdio: 'pipe', timeout: 20_000 }), /did not start/);
+  assert.deepEqual(readdirSync(own), []);
 });
 
 test('measurements.csv adds up: each row is its tokens less those of the plain start', () => {

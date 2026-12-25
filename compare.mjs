@@ -56,6 +56,7 @@ function reply(res, model, id, block) {
   res.end();
 }
 
+/** What a Ctrl+C has to end and to delete: { room, pid }, the pid only where a program runs. */
 const running = new Set();
 /** Lets `exe` do the work once and hands back its rows. */
 export async function once(exe, change = {}) {
@@ -136,8 +137,9 @@ export async function rows(exe, { works = once } = {}) {
 
 /** Downloads a version, measures it and leaves nothing behind. */
 export async function measure(version) {
-  const dir = mkdtempSync(join(tmpdir(), 'claude-compare-'));
-  try { return await rows(await download(version, dir)); } catch (e) { throw new Error(`Claude Code ${version}: ${e.message}`); } finally { await clean(dir); }
+  const dir = mkdtempSync(join(tmpdir(), 'claude-compare-')), job = { room: dir };
+  running.add(job);
+  try { return await rows(await download(version, dir)); } catch (e) { throw new Error(`Claude Code ${version}: ${e.message}`); } finally { await clean(dir); running.delete(job); }
 }
 
 /** Puts the rows of one version into after.csv. */
@@ -187,7 +189,10 @@ async function main([what, ...rest]) {
   }
   if (a === b) return console.log(`You have ${a}, and that is the one to compare with. Nothing to do.`);
   console.error(`Fetching ${a} and ${b} from npm, about 100 MB each, and giving both the same work. A minute or two.\n`);
-  const [before, after] = await Promise.all([measure(a), measure(b)]);
+  // Both end before one that failed is named, so nothing is left running or on disk.
+  const both = await Promise.allSettled([measure(a), measure(b)]), failed = both.filter((r) => r.reason);
+  if (failed.length) throw new Error(failed.map((r) => r.reason.message).join('\n'));
+  const [before, after] = both.map((r) => r.value);
   console.log(`${show(a, before, b, after)}\n\n${verdict(a, before, b, after).text}`);
   const link = existsSync(TABLE) ? differs(parse(readFileSync(TABLE, 'utf8')), { [a]: before, [b]: after }) : '';
   if (link) console.log(`\nOur table has other numbers. This opens an issue with yours, counts only, for you to read before you send it:\n${link}`);
@@ -195,7 +200,8 @@ async function main([what, ...rest]) {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   process.once('SIGINT', () => {
-    for (const { pid, room } of running) { end(pid); try { rmSync(room, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { console.error(`left behind: ${room}`); } }
+    for (const { pid } of running) if (pid) end(pid);
+    for (const { room } of running) { try { rmSync(room, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { console.error(`left behind: ${room}`); } }
     process.exit(130);
   });
   try { await main(process.argv.slice(2)); process.exit(); } catch (e) { console.error(`${e.message}\nNo comparison was made.`); process.exit(1); }
