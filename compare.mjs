@@ -58,43 +58,52 @@ function reply(res, model, id, block) {
 
 /** What a Ctrl+C has to end and to delete: { room, pid }, the pid only where a program runs. */
 const running = new Set();
+/** One session of `exe` in the folder `at`: `answer` gives the block that follows each request of the session, or nothing to end it. Tells whether Anthropic had said which features are on. */
+async function session(exe, at, env, answer) {
+  let on = false, id = 0;
+  const api = await standIn(at, (request, res, _, switched) => {
+    on ||= switched;
+    const next = String(++id).padStart(24, '0');
+    const main = request.tools?.length > 3 || (request.thread && request.thread.type !== 'create');
+    reply(res, request.model, next, (main && answer(request, `toolu_${next}`)) || { type: 'text' });
+  });
+  const program = spawn(exe, ['--model', MODEL, '-p', 'hi'], { cwd: at.cwd, env: { ...api.env, ...env }, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32', windowsHide: true });
+  const job = { pid: program.pid, room: at.room };
+  running.add(job);
+  let out = '', late = false;
+  for (const s of [program.stdout, program.stderr]) s.on('data', (d) => { out += d; });
+  const timer = setTimeout(() => { late = true; end(program.pid); }, 120_000);
+  try {
+    const code = await new Promise((resolve, reject) => { program.on('error', reject); program.on('close', resolve); });
+    if (late) throw new Error('it did not finish within 2 minutes');
+    if (!id) throw new Error(`it ended before it sent a request (${out.trim().split('\n').at(-1).slice(0, 200) || `exit code ${code}`})`);
+  } finally { clearTimeout(timer); running.delete(job); api.close(); }
+  return on;
+}
+
 /** Lets `exe` do the work once and hands back its rows. */
 export async function once(exe, change = {}) {
   return inRoom({ permissions: { allow: ['Bash', 'Read', 'Grep'] }, ...change.settings }, async (at) => {
+    // A first session only brings in which features are on. The program keeps them, so the one that is measured starts with them, also on a slow computer.
+    if (!await session(exe, at, change.env, () => null)) throw new Error('Anthropic did not say which features are on');
     for (const d of ['work/.claude/rules', 'work/one', 'work/two']) mkdirSync(join(at.room, d), { recursive: true });
     for (const [name, body] of Object.entries(FIXTURE)) writeFileSync(join(at.cwd, name), body);
     Object.values(INSTRUCTIONS).forEach((path, i) => writeFileSync(join(at.room, path), `${word(i)}\n${path === 'work/CLAUDE.md' ? '@more.md\n' : ''}`));
-    let first, todo, fault, id = 0;
+    let first, todo;
     const asked = new Map(), results = new Map(), said = [];
-    const api = await standIn(at, (request, res, _, switched) => {
-      const main = request.tools?.length > 3 || (request.thread && request.thread.type !== 'create');
-      const next = String(++id).padStart(24, '0');
-      if (!main) return reply(res, request.model, next, { type: 'text' });
-      if (!first) {
-        if (!switched) fault ??= 'it started before Anthropic had said which features are on';
-        first = request; todo = WORK.filter(([, step]) => request.tools.some((t) => t.name === step.tool));
-      }
+    await session(exe, at, change.env, (request, id) => {
+      if (!first) { first = request; todo = WORK.filter(([, step]) => request.tools.some((t) => t.name === step.tool)); }
       // Newer versions send only what is new since the last request, older ones the whole conversation: a result is known by its id.
       for (const m of request.messages) for (const c of [m.content].flat()) {
         if (c.type === 'tool_result') results.set(c.tool_use_id, c);
         else if (asked.size && m.role !== 'assistant') said.push(typeof c === 'string' ? c : c.text ?? '');
       }
       const step = todo.shift();
-      if (!step) return reply(res, request.model, next, { type: 'text' });
-      asked.set(`toolu_${next}`, step);
-      reply(res, request.model, next, { type: 'tool_use', id: `toolu_${next}`, name: step[1].tool, input: step[1].input(at.cwd) });
+      if (!step) return null;
+      asked.set(id, step);
+      return { type: 'tool_use', id, name: step[1].tool, input: step[1].input(at.cwd) };
     });
-    const program = spawn(exe, ['--model', MODEL, '-p', 'hi'], { cwd: at.cwd, env: { ...api.env, ...change.env }, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32', windowsHide: true });
-    const job = { pid: program.pid, room: at.room };
-    running.add(job);
-    let out = '';
-    for (const s of [program.stdout, program.stderr]) s.on('data', (d) => { out += d; });
-    const timer = setTimeout(() => { fault = 'it did not finish within 2 minutes'; end(program.pid); }, 120_000);
-    try {
-      const code = await new Promise((resolve, reject) => { program.on('error', reject); program.on('close', resolve); });
-      if (!first) throw new Error(fault ?? `it ended before it sent a request (${out.trim().split('\n').at(-1).slice(0, 200) || `exit code ${code}`})`);
-      if (fault) throw new Error(fault);
-    } finally { clearTimeout(timer); running.delete(job); api.close(); }
+    if (!first) throw new Error('it sent no request with tools');
     return rowsOf(first, asked, results, said);
   });
 }
