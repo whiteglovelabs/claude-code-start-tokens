@@ -1,14 +1,60 @@
-# Claude Code token usage: what each setting costs, in every version
+# Claude Code token usage by version: does an update send more?
+
+```
+npx -y github:whiteglovelabs/claude-code-start-tokens 2.1.346 2.1.347
+```
+
+The version you have, then the one you think of. Both get the same commands and the same files, and you see what each sends back to the model, with one line at the end: update, wait, or set this.
+
+```
+Characters sent for the same work            2.1.346      2.1.347
+start of a session                            66,180       66,330  +150 (+0.2%)
+  ...
+shell: 19k output                             19,199       19,199
+shell: 64k output                              2,228        2,228
+Read: 300 lines                               20,296       20,296
+Read: 4000 lines                              90,524      182,156  +91,632 (+101.2%)
+  ...
+instruction files loaded: the same 8 in both
+
+Update, and set "env": { "CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS": "25000" } in ~/.claude/settings.json: without it Read: 4000 lines sends 182,156 characters instead of 90,524, with it 90,524 (Claude reads a long file in more pages).
+```
+
+Without versions it compares the one you have installed with the newest. No model answers and nothing is billed: a stand-in for the API on your computer asks for each step. It needs Node 22, git and `openssl` (Git for Windows brings one), fetches about 200 MB from npm and takes about half a minute after that. It runs in a folder and a home of its own, so your settings, login and sessions are not read or changed. One question leaves your computer: Claude Code asks Anthropic which features are switched on, here with a made-up key.
+
+Most people need not run it: [`after.csv`](after.csv) has the same rows for every version since 2.1.280, and gets each new one usually within a day.
+
+## An update ate my weekly limit. Was it the program?
+
+People [report](https://github.com/anthropics/claude-code/issues/116934) shell results 3 to 7 times longer since 2.1.346. We gave 71 versions, 2.1.280 to 2.1.358, the same work (December 25, 2026):
+
+- **The same shell command brings back the same output**, to the character, in every version. If your shell results grew, look at what Claude runs: longer commands, or more of them in one call. That is the model's choice. A version's instructions, a new model or your work can change it, and this test can't tell which, so we can't promise that going back helps.
+- **Reading one long file whole doubled in 2.1.347**: up to 182,156 characters for our file of 4,000 lines, where 2.1.346 stopped at 90,524. The limit went from 25,000 tokens to 50,000. `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS=25000` puts the old limit back, tested in each version. It only matters if Claude reads long files whole: in 4,339 reads of our own sessions, one was above the old limit.
+- **The start** (instructions and tool texts) grew by 19% over those 71 versions, never by more than 3% in one step.
+
+Two things to try when Claude asks for more, neither measured here: a line in your CLAUDE.md to print the lines it needs and not whole files, and `"bashOutputMaxChars"` below its 30,000 (2.1.261 or later). Longer output then goes to a file with a short preview, which costs a second read when Claude needs the rest.
+
+**How the last line is chosen.** A row counts as grown from 10% and 1,000 characters on. Nothing grew: update. A setting undoes it, tried in that same version: set this. Otherwise, or when other instruction files load: wait, with the way to stay on yours. The steps ran the same on Windows 11 and on GitHub's Windows, macOS and Linux machines. They cover the shell, Read and Grep with default settings, not MCP servers or subagents, and leave out the short notes that Claude Code adds between steps, which come and go from run to run.
+
+## Be told after an update
+
+```
+/plugin install update-notice --marketplace whiteglovelabs/claude-code-start-tokens
+```
+
+A small plugin. In the first session after an update it reads our table, and speaks only when the new version sends more for the same work, with the setting or the pin that undoes it. It needs `node` and sends nothing. Before 2.1.275: `/plugin marketplace add whiteglovelabs/claude-code-start-tokens`, then `/plugin install update-notice@claude-code-start-tokens`.
+
+## What each setting costs, in every version
 
 How many tokens Claude Code uses before your first word, and what each setting adds to that or takes off. Measured again for each release, usually within a day.
 
 - **[The table by version](https://www.whiteglovelabs.ai/insights/claude-code-settings-by-version?utm_source=github&utm_medium=repository&utm_campaign=marketing-112)**: what each setting does now, and since when.
 - [`versions.csv`](versions.csv): every version since 2.1.200 (July 2026), 24 changes each. [`changes.csv`](changes.csv): each time an effect moved by 500 tokens or changed sides.
-- **Follow it**: Watch, Custom, Releases. A [release](https://github.com/whiteglovelabs/claude-code-start-tokens/releases) comes out only when an effect moved ([feed](https://github.com/whiteglovelabs/claude-code-start-tokens/releases.atom)).
+- **Follow it**: Watch, Custom, Releases. A [release](https://github.com/whiteglovelabs/claude-code-start-tokens/releases) comes out only when an effect moved or a version sends more for the same work ([feed](https://github.com/whiteglovelabs/claude-code-start-tokens/releases.atom)).
 
 Settings change sides. `"disableBundledSkills": true`, which guides recommend for saving context, took 1,992 tokens off in 2.1.247 and has added about 4,000 since 2.1.248 (August 27, 2026). The changelog says that the Workflow tool's manual moved into a bundled skill; it doesn't say what that does to this setting.
 
-## Measure a version yourself
+### Measure the settings yourself
 
 ```
 git clone https://github.com/whiteglovelabs/claude-code-start-tokens

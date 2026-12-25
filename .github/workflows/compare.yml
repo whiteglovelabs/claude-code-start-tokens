@@ -1,0 +1,47 @@
+name: compare
+# The one line of the README, from an empty folder on a machine that never saw this code: the same rows twice, the same as our table, and the
+# settings that were there left byte for byte as they were.
+on:
+  pull_request: { paths: [compare.mjs, room.mjs, plugin/verdict.mjs, package.json, package-lock.json, .github/workflows/compare.yml] }
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    strategy:
+      fail-fast: false
+      matrix: { os: [ubuntu-latest, macos-latest, windows-latest] }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with: { node-version: 24 }
+      - env: { WHAT: 'github:${{ github.repository }}#${{ github.event.pull_request.head.sha || github.sha }}' }
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.claude "$RUNNER_TEMP/empty"
+          echo '{"model":"opus"}' > ~/.claude/settings.json; echo '{"mine":1}' > ~/.claude.json
+          were() { (cd ~ && find .claude .claude.json -type f -exec cksum {} + | sort); }
+          were > "$RUNNER_TEMP/before"
+          cd "$RUNNER_TEMP/empty"
+          npx -y "$WHAT" 2.1.353 2.1.356 | tee "$RUNNER_TEMP/one"
+          npx -y "$WHAT" 2.1.353 2.1.356 > "$RUNNER_TEMP/two"
+          diff "$RUNNER_TEMP/one" "$RUNNER_TEMP/two"
+          grep -q '^Update:' "$RUNNER_TEMP/one"
+          if grep 'Our table has other numbers' "$RUNNER_TEMP/one"; then exit 1; fi
+          npx -y "$WHAT" 2.1.346 2.1.347 | tee "$RUNNER_TEMP/set"
+          grep -q '^Update, and set .*CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS' "$RUNNER_TEMP/set"
+          if npx -y "$WHAT" 2.1.353 2.1.9999 > "$RUNNER_TEMP/none"; then exit 1; fi
+          test ! -s "$RUNNER_TEMP/none"
+          test -z "$(ls -A)"
+          # Stopped half way, or done: no program and no folder stays.
+          if [ "$RUNNER_OS" != Windows ]; then
+            r=${WHAT#github:}; git clone -q "https://github.com/${r%#*}" "$RUNNER_TEMP/clone"; git -C "$RUNNER_TEMP/clone" checkout -q "${r#*#}"
+            node -e 'const c = require("node:child_process").spawn("node", [process.argv[1], "2.1.353", "2.1.356"], { stdio: "inherit" }); setTimeout(() => c.kill("SIGINT"), 4000); c.on("exit", (n) => process.exit(n === 130 ? 0 : 1))' "$RUNNER_TEMP/clone/compare.mjs"
+            sleep 2
+            if pgrep -fl 'claude.*claude-opus'; then exit 1; fi
+          fi
+          tmp=$(node -p 'require("node:os").tmpdir()')
+          if ls -d "$tmp"/claude-compare-* /tmp/claude-start-* /d/claude-start-* 2>/dev/null; then exit 1; fi
+          were | diff "$RUNNER_TEMP/before" -

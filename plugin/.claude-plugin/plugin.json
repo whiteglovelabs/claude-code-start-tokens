@@ -1,0 +1,8 @@
+{
+  "name": "update-notice",
+  "description": "After an update of Claude Code, says at the start of a session when the new version sends more for the same work, with the setting or the pin that undoes it. Silent otherwise.",
+  "author": { "name": "WhiteGlove Labs", "url": "https://www.whiteglovelabs.ai" },
+  "homepage": "https://github.com/whiteglovelabs/claude-code-start-tokens",
+  "repository": "https://github.com/whiteglovelabs/claude-code-start-tokens",
+  "license": "MIT"
+}

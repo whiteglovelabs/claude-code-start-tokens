@@ -1,7 +1,8 @@
 name: release
-# A new version in changes.csv becomes a GitHub release, so whoever watches this repository hears of it. Nothing moved: no release.
+# A new version in our tables becomes a GitHub release when an effect moved or it sends more than the one before, so whoever watches this
+# repository hears of it. Neither: no release.
 on:
-  push: { branches: [main], paths: [changes.csv] }
+  push: { branches: [main], paths: [versions.csv] }
 permissions:
   contents: write
 jobs:
@@ -13,12 +14,12 @@ jobs:
         with: { persist-credentials: false, fetch-depth: 2 }
       - env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          versions() { tail -n +2 | cut -d, -f2 | sort -u; }
-          versions < changes.csv > now
-          # The first push of the file holds the whole history: only its newest version is news.
-          if git show HEAD^:changes.csv > old.csv 2>/dev/null; then versions < old.csv > old; else sort -V now | head -n -1 | sort -u > old; fi
+          versions() { tail -n +2 | cut -d, -f1 | sort -u; }
+          versions < versions.csv > now
+          git show HEAD^:versions.csv | versions > old
           comm -23 now old | sort -V | while read -r v; do
             gh release view "claude-code-$v" >/dev/null 2>&1 && continue
             node versions.mjs notes "$v" > notes.md
-            gh release create "claude-code-$v" --title "Claude Code $v: which settings changed their token cost" --notes-file notes.md --target "$GITHUB_SHA"
+            [ -s notes.md ] || continue
+            gh release create "claude-code-$v" --title "Claude Code $v: what it sends more or less of" --notes-file notes.md --target "$GITHUB_SHA"
           done
