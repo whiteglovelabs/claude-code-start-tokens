@@ -63,7 +63,7 @@ All of them, and the eight added up one after another: [`measurements.csv`](meas
 
 ## Limits
 
-One computer (Windows 11), one account, one version, on December 24, 2026. Claude Code changes every few days, so your numbers will differ. Artifacts and the Chrome part depend on your plan and setup. We counted tokens; we did not test whether answers get better or worse.
+One computer (Windows 11), one account, one version, on December 24, 2026. Claude Code changes every few days, so your numbers will differ. Artifacts and the Chrome part depend on your plan and setup. We counted tokens; we did not test whether answers get better or worse. What the wording of a task changes, we measured apart: [315 runs of Claude Code on five hard tasks](https://www.whiteglovelabs.ai/insights/claude-code-prompt-wording?utm_source=github&utm_medium=repository&utm_campaign=marketing-103).
 
 The money is small, about 31 cents for a Sonnet 5.6 session of 100 requests. What you gain is room, at the start and again after every compaction. [The whole story, with what we'd turn off first](https://www.whiteglovelabs.ai/insights/claude-code-start-tokens?utm_source=github&utm_medium=repository&utm_campaign=marketing-93).
 
