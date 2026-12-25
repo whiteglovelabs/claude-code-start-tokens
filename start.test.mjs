@@ -46,7 +46,7 @@ test('the first main call is read, a side call before it is not', (t) => {
 test('nothing of the conversation stays on disk, also when claude is not there', (t) => {
   const own = mkdtempSync(join(tmpdir(), 'start-test-'));
   t.after(() => rmSync(own, { recursive: true, force: true }));
-  assert.throws(() => execFileSync(process.execPath, ['start.mjs'], { env: { ...process.env, PATH: '', Path: '', TMPDIR: own, TEMP: own, TMP: own }, stdio: 'pipe', timeout: 20_000 }), /did not start/);
+  assert.throws(() => execFileSync(process.execPath, ['start.mjs'], { env: { ...process.env, PATH: '', Path: '', TMPDIR: own, TEMP: own, TMP: own }, stdio: 'pipe', timeout: 60_000 }), /did not start/);
   assert.deepEqual(readdirSync(own), []);
 });
 

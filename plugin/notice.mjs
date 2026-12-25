@@ -13,26 +13,29 @@ const load = async () => {
 };
 const newer = (a, b) => a.split('.').reduce((d, n, i) => d || n - b.split('.')[i], 0) > 0;
 
+/** The rows as they are for someone who has the setting that undoes a growth already. */
+function set(rows, env) {
+  const seen = { ...rows };
+  for (const [c, fix] of Object.entries(FIXES)) if ('env' in fix && Object.keys(fix.env).every((k) => env[k])) seen[c] = rows[withFix(c)];
+  return seen;
+}
+const read = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; } };
+
 /** The line to show, or ''. `dir` keeps the last version whose rows were read. */
 export async function notice({ env, dir, table = load, now = Date.now() }) {
   const version = /claude-code[_/](\d+)[-.](\d+)[-.](\d+)/.exec(env.AI_AGENT ?? '')?.slice(1).join('.');
   if (!version || !dir) return '';
   const file = join(dir, 'last.json'), save = (state) => { mkdirSync(dir, { recursive: true }); writeFileSync(file, JSON.stringify(state)); };
-  let last;
-  try { last = JSON.parse(readFileSync(file, 'utf8')); } catch { /* the first session with this plugin */ }
+  const last = read(file);
   if (!last || !newer(version, last.version)) { if (last?.version !== version) save({ version }); return ''; }
   if (now - (last.asked ?? 0) < 3_600_000) return '';
   save({ ...last, asked: now });
-  let rows;
-  try { rows = parse(await table()); } catch { return ''; }
+  const rows = await table().then(parse, () => ({}));
   const after = rows[version], before = rows[last.version];
   if (!after) return '';
   save({ version });
   if (!before) return '';
-  // A setting that is there already has done its work.
-  const seen = { ...after };
-  for (const [c, fix] of Object.entries(FIXES)) if (fix.env && Object.keys(fix.env).every((k) => env[k])) seen[c] = after[withFix(c)];
-  const { say, text } = verdict(last.version, before, version, seen);
+  const { say, text } = verdict(last.version, before, version, set(after, env));
   return say === 'update' ? '' : `Claude Code went from ${last.version} to ${version}. ${text}`;
 }
 

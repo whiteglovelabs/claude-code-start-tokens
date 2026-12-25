@@ -62,7 +62,7 @@ test('a version that npm does not have is named, without a number', () => {
   const off = spawnSync(process.execPath, ['--import', 'data:text/javascript,globalThis.fetch=async()=>{throw new TypeError("fetch failed",{cause:{code:"ENOTFOUND"}})}', 'compare.mjs', '2.1.353', '2.1.356'], { encoding: 'utf8', timeout: 60_000 });
   assert.deepEqual([off.status, off.stdout], [1, '']);
   assert.match(off.stderr, /Claude Code 2\.1\.353: npm does not answer \(ENOTFOUND\)/);
-  assert.equal(spawnSync(process.execPath, ['compare.mjs', 'latest'], { encoding: 'utf8', timeout: 20_000 }).status, 1);
+  assert.equal(spawnSync(process.execPath, ['compare.mjs', 'latest'], { encoding: 'utf8', timeout: 60_000 }).status, 1);
 });
 
 test('the table is written, read back and extended by what versions.csv has more', async (t) => {

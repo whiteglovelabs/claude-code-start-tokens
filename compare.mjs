@@ -11,7 +11,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COLUMNS, FILES, FIXES, parse, START, start as startOf, STEPS, verdict, withFix } from './plugin/verdict.mjs';
-import { byVersion, clean, download, end, inRoom, lines, published, standIn, write } from './versions.mjs';
+import { byVersion, clean, download, end, inRoom, lines, published, standIn, write } from './room.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const TABLE = join(HERE, 'after.csv');
@@ -23,7 +23,7 @@ const text = (count) => `${Array.from({ length: count }, (_, i) => `line ${Strin
 const FIXTURE = { 'short.txt': text(20), 'mid.txt': text(300), 'long.txt': text(1000), 'big.txt': text(4000), 'one/a.txt': text(5), 'two/a.txt': text(5) };
 const sh = (command) => ({ tool: 'Bash', input: () => ({ command, description: 'Measure' }) });
 const read = (...path) => ({ tool: 'Read', input: (cwd) => ({ file_path: join(cwd, ...path) }) });
-/** The fixed work, in this order. The last two rows only open the folders whose instruction files should then load. */
+/** @type {[string, { tool: string, input: (cwd: string) => object, fails?: boolean }][]} The fixed work, in this order. The last two rows only open the folders whose instruction files should then load. */
 const WORK = [
   ['shell: 1k output', sh('cat short.txt')],
   ['shell: 19k output', sh('cat mid.txt')],
@@ -183,11 +183,12 @@ export async function add(wanted, { file = TABLE, say = console.log, of = measur
 /** The versions in versions.csv that are newer than after.csv. */
 export const missing = (versions, after) => { const last = after.map((r) => r[0]).sort(byVersion).at(-1); return versions.map((r) => r[0]).filter((v) => last && byVersion(v, last) > 0).sort(byVersion); };
 
-async function main([what, ...rest]) {
+/** @param {string[]} argv */
+async function main(argv) {
+  const [what, ...rest] = argv;
   if (what === 'add') { process.exitCode = await add(rest) ? 1 : 0; return; }
-  const args = [what, ...rest].filter((v) => v !== undefined);
-  if (args.length > 2 || args.some((v) => !/^\d+\.\d+\.\d+$/.test(v))) throw new Error('Say two versions, the one you have first: 2.1.353 2.1.356. Say none to compare the one installed here with the newest.');
-  let [a, b] = args;
+  if (argv.length > 2 || argv.some((v) => !/^\d+\.\d+\.\d+$/.test(v))) throw new Error('Say two versions, the one you have first: 2.1.353 2.1.356. Say none to compare the one installed here with the newest.');
+  let [a, b] = argv;
   if (!b) {
     const all = await published().catch((e) => { throw new Error(`npm does not answer (${e.cause?.code ?? e.message})`); });
     [a, b] = [/^\d+\.\d+\.\d+/.exec(spawnSync('claude', ['--version'], { encoding: 'utf8', shell: process.platform === 'win32', timeout: 20_000 }).stdout ?? '')?.[0], a ?? all.at(-1).version];
@@ -196,9 +197,9 @@ async function main([what, ...rest]) {
   if (a === b) return console.log(`You have ${a}, and that is the one to compare with. Nothing to do.`);
   console.error(`Fetching ${a} and ${b} from npm, about 100 MB each, and giving both the same work. A minute or two.\n`);
   // Both end before one that failed is named, so nothing is left running or on disk.
-  const both = await Promise.allSettled([measure(a), measure(b)]), failed = both.filter((r) => r.reason);
-  if (failed.length) throw new Error(failed.map((r) => r.reason.message).join('\n'));
-  const [before, after] = both.map((r) => r.value);
+  const [before, after] = await Promise.all([a, b].map((v) => measure(v).catch((e) => e)));
+  const failed = [before, after].filter((r) => r instanceof Error);
+  if (failed.length) throw new Error(failed.map((e) => e.message).join('\n'));
   console.log(`${show(a, before, b, after)}\n\n${verdict(a, before, b, after).text}`);
   const link = existsSync(TABLE) ? differs(parse(readFileSync(TABLE, 'utf8')), { [a]: before, [b]: after }) : '';
   if (link) console.log(`\nOur table has other numbers. This opens an issue with yours, counts only, for you to read before you send it:\n${link}`);

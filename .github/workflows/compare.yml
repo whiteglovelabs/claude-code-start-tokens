@@ -2,7 +2,7 @@ name: compare
 # The one line of the README, from an empty folder on a machine that never saw this code: the same rows twice, the same as our table, and the
 # settings that were there left byte for byte as they were.
 on:
-  pull_request: { paths: [compare.mjs, versions.mjs, plugin/verdict.mjs, package.json, package-lock.json, .github/workflows/compare.yml] }
+  pull_request: { paths: [compare.mjs, room.mjs, plugin/verdict.mjs, package.json, package-lock.json, .github/workflows/compare.yml] }
   workflow_dispatch:
 permissions:
   contents: read
