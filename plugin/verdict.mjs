@@ -2,7 +2,7 @@
 
 /** The parts of the start, then the result of each fixed step, in characters. The names are the columns of after.csv. */
 export const START = ['system prompt', 'tool texts', 'first message'];
-export const STEPS = ['shell: 1k output', 'shell: 19k output', 'shell: 64k output', 'shell: 19k output of a failed command', 'shell: grep with 300 hits', 'Read: 300 lines', 'Read: 4000 lines', 'Grep: 300 hits', 'reminders between steps'];
+export const STEPS = ['shell: 1k output', 'shell: 19k output', 'shell: 64k output', 'shell: 19k output of a failed command', 'shell: grep with 300 hits', 'Read: 300 lines', 'Read: 4000 lines', 'Grep: 300 hits'];
 /** A setting that may undo a growth. Each version is measured with it too, so it is only named where it works. */
 export const FIXES = {
   'shell: 64k output': { settings: { bashOutputMaxChars: 30000 }, say: '"bashOutputMaxChars": 30000 in ~/.claude/settings.json', costs: 'Claude opens the saved file when it needs the rest' },

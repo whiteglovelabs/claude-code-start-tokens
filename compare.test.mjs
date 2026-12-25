@@ -50,8 +50,8 @@ test('a step that failed gives an error and no number', () => {
   const asked = new Map([['1', [SHELL, {}]]]);
   assert.throws(() => rowsOf(first, asked, new Map(), []), /19k output" brought no result/);
   assert.throws(() => rowsOf(first, asked, new Map([['1', { content: 'no shell here', is_error: true }]]), []), /ended with an error: "no shell here"/);
-  const r = rowsOf(first, asked, new Map([['1', { content: [{ type: 'text', text: 'four' }] }]]), ['hi', 'new', 'new']);
-  assert.deepEqual([r['system prompt'], r['first message'], r[SHELL], r['reminders between steps'], r[LONG]], [3, 2, 4, 3, null]);
+  const r = rowsOf(first, asked, new Map([['1', { content: [{ type: 'text', text: 'four' }] }]]), ['instruction-word-02']);
+  assert.deepEqual([r['system prompt'], r['first message'], r[SHELL], r[FILES], r[LONG]], [3, 2, 4, 'CLAUDE.md', null]);
 });
 
 test('a version that npm does not have is named, without a number', () => {

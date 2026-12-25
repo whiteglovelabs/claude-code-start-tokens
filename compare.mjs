@@ -100,22 +100,18 @@ export async function once(exe, change = {}) {
 }
 
 const size = (content) => (typeof content === 'string' ? content : (content ?? []).map((c) => c.text ?? '').join('')).length;
-/** What came back as numbers. A step that did not do its work gives no row, but an error that names it. */
+/** What came back as numbers. `said` is what Claude Code adds between steps: it only shows which instruction files load, since such notes come and go from run to run. A step that did not do its work gives no row, but an error that names it. */
 export function rowsOf(first, asked, results, said) {
   const rows = Object.fromEntries(COLUMNS.map((c) => [c, null]));
   rows['system prompt'] = size(first.system);
   rows['tool texts'] = JSON.stringify(first.tools).length;
-  // Older versions send the texts between steps again with the whole conversation, so only those that the start did not hold are counted, once each.
-  const began = first.messages.flatMap((m) => [m.content].flat()).map((c) => (typeof c === 'string' ? c : c.text ?? ''));
-  rows['first message'] = began.join('').length;
-  const between = [...new Set(said)].filter((s) => !began.includes(s));
-  rows['reminders between steps'] = between.join('').length;
+  rows['first message'] = first.messages.map((m) => size(m.content)).reduce((a, b) => a + b, 0);
   for (const [id, [name, step]] of asked) {
     const r = results.get(id);
     if (!r || Boolean(r.is_error) !== Boolean(step.fails)) throw new Error(`the step "${name || 'Read in a subfolder'}" ${r ? `ended ${r.is_error ? `with an error: ${JSON.stringify(r.content).slice(0, 200)}` : 'without the error it should give'}` : 'brought no result'}`);
     if (name) rows[name] = size(r.content);
   }
-  const all = JSON.stringify([first.system, first.messages, between, [...results.values()]]);
+  const all = JSON.stringify([first.system, first.messages, said, [...results.values()]]);
   rows[FILES] = Object.keys(INSTRUCTIONS).filter((_, i) => all.includes(word(i))).join(' + ');
   return rows;
 }

@@ -34,7 +34,7 @@ People [report](https://github.com/anthropics/claude-code/issues/116934) shell r
 
 Two things to try when Claude asks for more, neither measured here: a line in your CLAUDE.md to print the lines it needs and not whole files, and `"bashOutputMaxChars"` below its 30,000 (2.1.261 or later). Longer output then goes to a file with a short preview, which costs a second read when Claude needs the rest.
 
-**How the last line is chosen.** A row counts as grown from 10% and 1,000 characters on. Nothing grew: update. A setting undoes it, tried in that same version: set this. Otherwise, or when other instruction files load: wait, with the way to stay on yours. The steps ran the same on Windows 11 and on GitHub's Windows, macOS and Linux machines. They cover the shell, Read and Grep with default settings, not MCP servers or subagents.
+**How the last line is chosen.** A row counts as grown from 10% and 1,000 characters on. Nothing grew: update. A setting undoes it, tried in that same version: set this. Otherwise, or when other instruction files load: wait, with the way to stay on yours. The steps ran the same on Windows 11 and on GitHub's Windows, macOS and Linux machines. They cover the shell, Read and Grep with default settings, not MCP servers or subagents, and leave out the short notes that Claude Code adds between steps, which come and go from run to run.
 
 ## Be told after an update
 
