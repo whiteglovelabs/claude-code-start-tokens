@@ -1,8 +1,29 @@
-# What Claude Code sends before your first word
+# Claude Code token usage: what each setting costs, in every version
 
-We opened Claude Code 2.1.358, typed "hi" and read what the API counted: **35,865 tokens**. Eight changes to the settings bring that to **13,562**, 62% less.
+How many tokens Claude Code uses before your first word, and what each setting adds to that or takes off. Measured again for each release, usually within a day.
 
-One setting that guides recommend for this, `disableBundledSkills`, adds 3,415 tokens when you use it alone.
+- **[The table by version](https://www.whiteglovelabs.ai/insights/claude-code-settings-by-version?utm_source=github&utm_medium=repository&utm_campaign=marketing-112)**: what each setting does now, and since when.
+- [`versions.csv`](versions.csv): every version since 2.1.200 (July 2026), 24 changes each. [`changes.csv`](changes.csv): each time an effect moved by 500 tokens or changed sides.
+- **Follow it**: Watch, Custom, Releases. A [release](https://github.com/whiteglovelabs/claude-code-start-tokens/releases) comes out only when an effect moved ([feed](https://github.com/whiteglovelabs/claude-code-start-tokens/releases.atom)).
+
+Settings change sides. `"disableBundledSkills": true`, which guides recommend for saving context, took 1,992 tokens off in 2.1.247 and has added about 4,000 since 2.1.248 (August 27, 2026). The changelog says that the Workflow tool's manual moved into a bundled skill; it doesn't say what that does to this setting.
+
+## Measure a version yourself
+
+```
+git clone https://github.com/whiteglovelabs/claude-code-start-tokens
+cd claude-code-start-tokens
+npm ci
+npm run versions 2.1.358
+```
+
+It downloads that version from npm, opens it in an empty folder with an empty home, and catches its first request on your computer, so no model answers and nothing is billed. Then it asks the API to count that request, which is free but needs a key in `ANTHROPIC_API_KEY`. Your own Claude Code, its settings and its login are not touched. It takes a minute or two, and needs Node 22 and `openssl` (Git for Windows brings one).
+
+Our table is from Windows 11. On macOS or Linux the tools differ a little (no PowerShell), and so do the numbers.
+
+**What the count is.** The plain start with Claude Sonnet 5.6 in the terminal, signed in with an API key, without the Chrome extension, CLAUDE.md files or MCP servers. Each number stands when two starts agree within 5 tokens. We let four starts be answered to check the free count: it was 122 to 124 tokens above the bill each time, so the differences between settings hold. Anthropic can switch features on without a release; every version in the table was therefore measured with the switches of the day in its `measured` column, and a new version is compared with the one before it on the same day.
+
+**What it is not.** More tokens at the start is not worse by itself: they may be instructions that help. We count; we do not judge a release. For the text of the prompts and their totals, see [Piebald-AI/claude-code-system-prompts](https://github.com/Piebald-AI/claude-code-system-prompts) and [marckrenn/claude-code-changelog](https://github.com/marckrenn/claude-code-changelog).
 
 ## See your own
 
@@ -24,9 +45,11 @@ It opens Claude Code as you use it. Type any word, wait for the answer and leave
     ...
 ```
 
-It needs Node 22 or later and no packages. Arguments go to `claude`: `node start.mjs --model opus`. The recording holds your conversation, so the script deletes it at the end and sends nothing anywhere.
+It needs Node 22 or later and no packages (no `npm ci`). Arguments go to `claude`: `node start.mjs --model opus`. The recording holds your conversation, so the script deletes it at the end and sends nothing anywhere.
 
-## Each change alone
+## One version in depth: 2.1.358 on a claude.ai plan
+
+The same question asked by hand on December 24, 2026, signed in to claude.ai and with the Chrome extension: **35,865 tokens**, and **13,562** with eight changes, 62% less. The sizes differ from `versions.csv`, because a plan brings other tools than an API key. Every setting in both tables points the same way, except a denied `NotebookEdit`, which hardly counts in either.
 
 Claude Sonnet 5.6 in the terminal, in an empty folder, without CLAUDE.md files or MCP servers of our own. Three plain starts gave the same count to the token.
 
@@ -63,7 +86,7 @@ All of them, and the eight added up one after another: [`measurements.csv`](meas
 
 ## Limits
 
-One computer (Windows 11), one account, one version, on December 24, 2026. Claude Code changes every few days, so your numbers will differ. Artifacts and the Chrome part depend on your plan and setup. We counted tokens; we did not test whether answers get better or worse. What the wording of a task changes, we measured apart: [315 runs of Claude Code on five hard tasks](https://www.whiteglovelabs.ai/insights/claude-code-prompt-wording?utm_source=github&utm_medium=repository&utm_campaign=marketing-103).
+One computer (Windows 11) and, for the table above, one account. Your numbers will differ. Artifacts and the Chrome part depend on your plan and setup. We counted tokens; we did not test whether answers get better or worse. What the wording of a task changes, we measured apart: [315 runs of Claude Code on five hard tasks](https://www.whiteglovelabs.ai/insights/claude-code-prompt-wording?utm_source=github&utm_medium=repository&utm_campaign=marketing-103).
 
 The money is small, about 31 cents for a Sonnet 5.6 session of 100 requests. What you gain is room, at the start and again after every compaction. [The whole story, with what we'd turn off first](https://www.whiteglovelabs.ai/insights/claude-code-start-tokens?utm_source=github&utm_medium=repository&utm_campaign=marketing-93).
 

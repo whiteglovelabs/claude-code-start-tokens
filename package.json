@@ -8,6 +8,13 @@
     "node": ">=22"
   },
   "scripts": {
+    "versions": "node versions.mjs",
     "test": "node --test"
+  },
+  "dependencies": {
+    "node-pty": "1.1.0"
+  },
+  "config": {
+    "model": "claude-sonnet-5-6"
   }
 }
