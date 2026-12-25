@@ -13,7 +13,7 @@ const WIN = process.platform === 'win32';
 /** A key that no service knows: Claude Code only needs one to open. */
 const KEY = `sk-ant-api03-${'x'.repeat(80)}AA`;
 /** Folders that Windows still held when their start ended: a helper of some versions lives on for a few seconds. They go when the run ends. */
-export const left = [];
+const left = [];
 export async function clean(...more) {
   left.push(...more);
   for (let i = 0; left.length && i < 60; i++) {
