@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -38,7 +38,7 @@ test('a broken release publishes nothing', async (t) => {
   record(d, release('2.1.9', good, null));
   const were = read(d), ahead = { version: '2.1.9', now: good };
   for (const bad of [now(300), now(70_000), now(14_000), now(30_000, { [SKILLS]: undefined }), now(30_000, { [SKILLS]: NaN }), now(30_000, Object.fromEntries(names.map((n) => [n, 0])))]) {
-    assert.throws(() => record(d, release('2.1.10', bad, ahead)), /2\.1\.10 is not published/);
+    assert.throws(() => record(d, release('2.1.10', bad, ahead)), /a count is missing|too small|no setting|the start went/);
     assert.deepEqual(read(d), were);
   }
   await assert.rejects(measure('broken.exe', { opens: async () => { throw new Error('Claude Code ended before it sent a request'); } }), /ended before/);

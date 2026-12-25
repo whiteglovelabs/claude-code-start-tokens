@@ -251,7 +251,7 @@ const write = (file, head, rows) => { writeFileSync(`${file}.new`, `${[head, ...
 /** Puts one measured version into the two files of `dir`. `before` is the version ahead of it, measured on the same day. */
 export function record(dir, { version, released, measured, now, before }) {
   const why = odd(before?.now, now);
-  if (why) throw new Error(`${version} is not published: ${why}`);
+  if (why) throw new Error(why);
   const table = join(dir, 'versions.csv'), log = join(dir, 'changes.csv');
   const moved = before ? moves(before.now, now) : [];
   const rows = lines(table).filter((r) => r[0] !== version);
@@ -286,25 +286,30 @@ async function run(version) {
   try { return await measure(await download(version, dir)); } finally { await clean(dir); }
 }
 
+/** One version measured by `run`, or an error that says why it is not to be believed. */
+async function whole(run, version) {
+  const now = await run(version), why = odd(null, now);
+  if (why) throw new Error(why);
+  return { version, now };
+}
+/** The version to compare with, measured again on the same day: Anthropic can switch a feature without a release, and that is not this release's doing. One that does not measure is passed over for the one ahead of it. */
+async function ahead(run, versions) {
+  for (const { version } of versions.slice(-4).reverse()) try { return await whole(run, version); } catch { /* the one ahead of it, then */ }
+  return null;
+}
 /** Measures the `wanted` of `all` versions, oldest first, and records each. One that fails is named and left out; the next ones still count. */
 export async function addAll(wanted, all, { run, dir, say, today = new Date().toISOString().slice(0, 10) }) {
-  const whole = async (version) => { const now = await run(version), why = odd(null, now); if (why) throw new Error(`${version} is not published: ${why}`); return { version, now }; };
-  let before = null, done = 0, failed = 0;
+  let before = null, failed = 0;
   for (const v of wanted) {
-    // The version ahead is measured again on the same day: Anthropic can switch a feature without a release, and that is not this release's doing.
-    // One that does not measure is passed over for the one ahead of it.
-    const at = all.indexOf(v), ahead = all.slice(Math.max(0, at - 4), at).reverse();
-    if (before?.version !== ahead[0]?.version) {
-      before = null;
-      for (const a of ahead) if (!before) try { before = await whole(a.version); } catch { /* the one ahead of it, then */ }
-    }
+    const at = all.indexOf(v);
+    if (before?.version !== all[at - 1]?.version) before = await ahead(run, all.slice(0, at));
     try {
-      const measured = await whole(v.version), moved = record(dir, { ...v, measured: today, now: measured.now, before });
+      const measured = await whole(run, v.version), moved = record(dir, { ...v, measured: today, now: measured.now, before });
       say(`${v.version}: starts with ${measured.now.start} tokens, ${moved.length} effects moved`);
-      before = measured; done++;
-    } catch (e) { failed++; say(e.message.startsWith(v.version) ? e.message : `${v.version} is not published: ${e.message}`); }
+      before = measured;
+    } catch (e) { failed++; say(`${v.version} is not published: ${e.message}`); }
   }
-  return { done, failed };
+  return { done: wanted.length - failed, failed };
 }
 
 async function main([what, ...rest]) {
