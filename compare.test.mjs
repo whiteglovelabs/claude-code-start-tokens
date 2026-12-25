@@ -96,6 +96,7 @@ test('the screen shows both, and the issue holds counts only', () => {
   const screen = show('2.1.9', plain(), '2.1.10', plain({ [LONG]: 40_000, 'Grep: 300 hits': null }));
   assert.match(screen, /Read: 4000 lines +20,000 +40,000 {2}\+20,000 \(\+100\.0%\)/);
   assert.match(screen, /Grep: 300 hits +20,000 no such tool/);
+  assert.match(show('2.1.9', plain(), '2.1.10', plain({ 'tool texts': 19_994 })), /tool texts +20,000 +19,994 {2}\u22126 \(under 0\.1%\)/);
   assert.equal(differs({ '2.1.9': plain() }, { '2.1.9': plain({ [START[0]]: 1 }) }), '');
   const body = new URL(differs({ '2.1.9': plain() }, { '2.1.9': plain({ [LONG]: 1 }) }, 'linux-x64')).searchParams.get('body');
   assert.match(body, /\| 2\.1\.9 \| Read: 4000 lines \| 20000 \| 1 \|/);

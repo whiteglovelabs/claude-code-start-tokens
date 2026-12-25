@@ -8,7 +8,7 @@ The version you have, then the one you think of. Both get the same commands and 
 
 ```
 Characters sent for the same work            2.1.346      2.1.347
-start of a session                            65,717       65,867  +150 (+0.2%)
+start of a session                            66,180       66,330  +150 (+0.2%)
   ...
 shell: 19k output                             19,199       19,199
 shell: 64k output                              2,228        2,228
@@ -28,9 +28,9 @@ Most people need not run it: [`after.csv`](after.csv) has the same rows for ever
 
 People [report](https://github.com/anthropics/claude-code/issues/116934) shell results 3 to 7 times longer since 2.1.346. We gave 71 versions, 2.1.280 to 2.1.358, the same work (December 25, 2026):
 
-- **The same shell command brings back the same output**, to the character, in every version. The one exception is a failed command with a long output: 2.1.285 to 2.1.301 sent 375 characters of it, all others about 10,000. If your shell results grew, look at what Claude runs: longer commands, or more of them in one call. That is the model's choice. A version's instructions, a new model or your work can change it, and this test can't tell which, so we can't promise that going back helps.
-- **Reading one long file whole doubled in 2.1.347**: up to 182,156 characters for our file of 4,000 lines, where 2.1.346 stopped at 90,524. `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS=25000` puts the old limit back, tested in each version. It only matters if Claude reads long files whole: in 4,339 reads of our own sessions, one was above the old limit.
-- **The start** (instructions and tool texts) grew by 18% over those 71 versions, never by more than 3% in one step.
+- **The same shell command brings back the same output**, to the character, in every version. If your shell results grew, look at what Claude runs: longer commands, or more of them in one call. That is the model's choice. A version's instructions, a new model or your work can change it, and this test can't tell which, so we can't promise that going back helps.
+- **Reading one long file whole doubled in 2.1.347**: up to 182,156 characters for our file of 4,000 lines, where 2.1.346 stopped at 90,524. The limit went from 25,000 tokens to 50,000. `CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS=25000` puts the old limit back, tested in each version. It only matters if Claude reads long files whole: in 4,339 reads of our own sessions, one was above the old limit.
+- **The start** (instructions and tool texts) grew by 19% over those 71 versions, never by more than 3% in one step.
 
 Two things to try when Claude asks for more, neither measured here: a line in your CLAUDE.md to print the lines it needs and not whole files, and `"bashOutputMaxChars"` below its 30,000 (2.1.261 or later). Longer output then goes to a file with a short preview, which costs a second read when Claude needs the rest.
 

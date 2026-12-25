@@ -158,7 +158,8 @@ const n = (x) => (x === null ? 'no such tool' : x.toLocaleString('en'));
 /** The table for the screen. */
 export function show(a, before, b, after) {
   const row = (name, x, y) => {
-    const d = x === null || y === null || x === y ? '' : `${y > x ? '+' : '\u2212'}${Math.abs(y - x).toLocaleString('en')}${x ? ` (${y > x ? '+' : '\u2212'}${(Math.abs(y - x) / x * 100).toFixed(1)}%)` : ''}`;
+    const sign = y > x ? '+' : '\u2212', part = Math.abs(y - x) / x * 100;
+    const d = x === null || y === null || x === y ? '' : `${sign}${Math.abs(y - x).toLocaleString('en')} (${part < 0.05 ? 'under 0.1%' : `${sign}${part.toFixed(1)}%`})`;
     return `${name.padEnd(39)}${n(x).padStart(13)}${n(y).padStart(13)}  ${d}`.trimEnd();
   };
   return [`${'Characters sent for the same work'.padEnd(39)}${a.padStart(13)}${b.padStart(13)}`, row('start of a session', startOf(before), startOf(after)), ...START.map((c) => row(`  ${c}`, before[c], after[c])), ...STEPS.map((c) => row(c, before[c], after[c])),
