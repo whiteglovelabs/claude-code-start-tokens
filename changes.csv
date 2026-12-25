@@ -1,0 +1,31 @@
+measured,version,before version,change,before,after,changed sides
+2026-12-24,2.1.349,2.1.348,ENABLE_TOOL_SEARCH=false,25298,21301,no
+2026-12-24,2.1.345,2.1.341,deny Skill,7515,8025,no
+2026-12-24,2.1.345,2.1.341,ENABLE_TOOL_SEARCH=false,25734,25220,no
+2026-12-24,2.1.330,2.1.329,includeGitInstructions: false,-2531,-515,no
+2026-12-24,2.1.330,2.1.329,autoMemoryEnabled: false,-4121,-795,no
+2026-12-24,2.1.330,2.1.329,deny Agent,-4246,-2572,no
+2026-12-24,2.1.330,2.1.329,CLAUDE_CODE_SIMPLE_SYSTEM_PROMPT=0,0,12105,no
+2026-12-24,2.1.300,2.1.299,enableArtifact: false,-7842,-8740,no
+2026-12-24,2.1.280,2.1.278,deny Skill,5046,6155,no
+2026-12-24,2.1.277,2.1.276,ENABLE_TOOL_SEARCH=false,25214,24678,no
+2026-12-24,2.1.275,2.1.274,enableArtifact: false,-6729,-7292,no
+2026-12-24,2.1.271,2.1.270,enableArtifact: false,-16298,-6709,no
+2026-12-24,2.1.271,2.1.270,deny Skill,3486,5203,no
+2026-12-24,2.1.271,2.1.270,ENABLE_TOOL_SEARCH=false,18534,24865,no
+2026-12-24,2.1.268,2.1.267,enableArtifact: false,-15044,-16298,no
+2026-12-24,2.1.267,2.1.266,enableArtifact: false,-15549,-15044,no
+2026-12-24,2.1.251,2.1.250,enableArtifact: false,-13930,-14584,no
+2026-12-24,2.1.248,2.1.247,disableWorkflows: true,-7900,-2057,no
+2026-12-24,2.1.248,2.1.247,disableBundledSkills: true,-1992,4050,yes
+2026-12-24,2.1.248,2.1.247,disableBundledSkills and disableWorkflows,-9892,-4056,no
+2026-12-24,2.1.248,2.1.247,deny Skill,-2615,3427,yes
+2026-12-24,2.1.242,2.1.241,enableArtifact: false,-12419,-13453,no
+2026-12-24,2.1.239,2.1.238,enableArtifact: false,-10435,-12419,no
+2026-12-24,2.1.234,2.1.233,enableArtifact: false,-8692,-9490,no
+2026-12-24,2.1.234,2.1.233,ENABLE_TOOL_SEARCH=false,17266,17934,no
+2026-12-24,2.1.233,2.1.232,ENABLE_TOOL_SEARCH=false,20476,17266,no
+2026-12-24,2.1.232,2.1.231,CLAUDE_CODE_DISABLE_BACKGROUND_TASKS=1,-1281,-592,no
+2026-12-24,2.1.227,2.1.226,enableArtifact: false,-7372,-7875,no
+2026-12-24,2.1.224,2.1.223,enableArtifact: false,0,-7117,no
+2026-12-24,2.1.213,2.1.212,ENABLE_TOOL_SEARCH=false,19038,20419,no
