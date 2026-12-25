@@ -158,7 +158,7 @@ export async function start(exe, change = {}) {
 
 /** The request without what differs from run to run or computer to computer: the folder's random name, the build of the system, the day, the session's id, the checksums. */
 export function same(request, room) {
-  const name = parse(room).base;
+  const name = room.split(/[\\/]/).pop();
   const text = JSON.stringify(request).replaceAll(name, 'claude-start-000000')
     .replace(/(OS Version: )[^\\"]*/g, '$1Windows 11').replace(/(Today's date is )[\d-]+/g, '$12026-01-01').replace(/(cch=)[0-9a-f]+/g, '$100000').replace(/[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/g, '00000000-0000-4000-8000-000000000000').replace(/(cc_version=\d+\.\d+\.\d+\.)[0-9a-f]+/g, '$1000');
   return JSON.parse(text);
