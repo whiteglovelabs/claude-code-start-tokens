@@ -4,7 +4,7 @@
   "description": "What a new version of Claude Code sends more of, measured, and what undoes it.",
   "plugins": [
     {
-      "name": "update-notice",
+      "name": "start-tokens-notice",
       "source": "./plugin",
       "description": "After an update of Claude Code, says at the start of a session when the new version sends more for the same work, with the setting or the pin that undoes it. Silent otherwise.",
       "homepage": "https://github.com/whiteglovelabs/claude-code-start-tokens",
