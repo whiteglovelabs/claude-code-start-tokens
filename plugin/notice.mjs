@@ -40,8 +40,9 @@ export async function notice({ env, dir, table = load, now = Date.now() }) {
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+  const { AI_AGENT, CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS, CLAUDE_PLUGIN_DATA } = process.env; // all it reads of the environment
   try {
-    const text = await notice({ env: process.env, dir: process.env.CLAUDE_PLUGIN_DATA });
+    const text = await notice({ env: { AI_AGENT, CLAUDE_CODE_FILE_READ_MAX_OUTPUT_TOKENS }, dir: CLAUDE_PLUGIN_DATA });
     if (text) console.log(JSON.stringify({ systemMessage: text.replace('Update, and set', 'Set') }));
   } catch { /* a notice is never worth a failed start */ }
 }

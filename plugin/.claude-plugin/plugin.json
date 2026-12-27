@@ -1,7 +1,7 @@
 {
   "name": "start-tokens-notice",
   "displayName": "Start Tokens Notice",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "After an update of Claude Code, says at the start of a session when the new version sends more for the same work, with the setting or the pin that undoes it. Silent otherwise.",
   "author": { "name": "WhiteGlove Labs", "url": "https://www.whiteglovelabs.ai" },
   "homepage": "https://github.com/whiteglovelabs/claude-code-start-tokens",
@@ -11,6 +11,5 @@
   "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://github.com/whiteglovelabs/claude-code-start-tokens/blob/main/plugin/README.md",
   "supportUrl": "https://github.com/whiteglovelabs/claude-code-start-tokens/issues",
-  "privacyPolicyUrl": "https://github.com/whiteglovelabs/claude-code-start-tokens/blob/main/plugin/README.md#what-it-reads-keeps-and-sends",
-  "network": { "hosts": ["raw.githubusercontent.com"] }
+  "privacyPolicyUrl": "https://github.com/whiteglovelabs/claude-code-start-tokens/blob/main/plugin/README.md#what-it-reads-keeps-and-sends"
 }
