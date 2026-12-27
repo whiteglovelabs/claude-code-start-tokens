@@ -39,10 +39,10 @@ Two things to try when Claude asks for more, neither measured here: a line in yo
 ## Be told after an update
 
 ```
-/plugin install update-notice --marketplace whiteglovelabs/claude-code-start-tokens
+/plugin install start-tokens-notice --marketplace whiteglovelabs/claude-code-start-tokens
 ```
 
-A small plugin. In the first session after an update it reads our table, and speaks only when the new version sends more for the same work, with the setting or the pin that undoes it. It needs `node` and sends nothing. Before 2.1.275: `/plugin marketplace add whiteglovelabs/claude-code-start-tokens`, then `/plugin install update-notice@claude-code-start-tokens`.
+A small plugin. In the first session after an update it reads our table, and speaks only when the new version sends more for the same work, with the setting or the pin that undoes it. It needs `node` and sends nothing. Before 2.1.275: `/plugin marketplace add whiteglovelabs/claude-code-start-tokens`, then `/plugin install start-tokens-notice@claude-code-start-tokens`.
 
 ## What each setting costs, in every version
 
