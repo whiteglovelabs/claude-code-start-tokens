@@ -44,6 +44,10 @@ Two things to try when Claude asks for more, neither measured here: a line in yo
 
 A small plugin. In the first session after an update it reads our table, and speaks only when the new version sends more for the same work, with the setting or the pin that undoes it. It needs `node` and sends nothing. Before 2.1.275: `/plugin marketplace add whiteglovelabs/claude-code-start-tokens`, then `/plugin install start-tokens-notice@claude-code-start-tokens`.
 
+## How old is your CLAUDE.md?
+
+Of the lines in 289 public CLAUDE.md files, 64% were last changed before Claude Opus 5 came out. [`rule-age/`](rule-age/README.md) has the count, one git command that dates your own file, and a script that shows whether Claude still does better with it.
+
 ## What each setting costs, in every version
 
 How many tokens Claude Code uses before your first word, and what each setting adds to that or takes off. Measured again for each release, usually within a day.
