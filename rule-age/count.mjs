@@ -65,11 +65,11 @@ async function read(since) {
   return { day: new Date().toISOString().slice(0, 10), repos: repos.size, files };
 }
 
-async function main([keep]) {
+async function main(keep) {
   const raw = keep && existsSync(keep) ? JSON.parse(readFileSync(keep, 'utf8')) : await read('2026-09-22');
   if (keep && !existsSync(keep)) writeFileSync(keep, JSON.stringify(raw));
   const rows = raw.files.filter((f) => f.ranges?.length).map(rowOf).sort((a, b) => b[1] - a[1] || (a[2] < b[2] ? -1 : 1));
   writeFileSync(new URL('files.csv', import.meta.url), `${[HEAD, ...rows].map((r) => r.join(',')).join('\n')}\n`);
   console.log(`${raw.day}: ${raw.repos} repositories, ${rows.length} files, ${raw.files.length - rows.length} unread`);
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv.slice(2));
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) await main(process.argv[2]);
