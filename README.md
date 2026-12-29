@@ -48,6 +48,10 @@ A small plugin. In the first session after an update it reads our table, and spe
 
 Of the lines in 289 public CLAUDE.md files, 64% were last changed before Claude Opus 5 came out. [`rule-age/`](rule-age/README.md) has the count, one git command that dates your own file, and a script that shows whether Claude still does better with it.
 
+## Which MCP servers fill the context?
+
+`node mcp-share/count.mjs` counts it over your own transcripts and sends nothing. In 568 of our runs, MCP results reached 20% of the context in 21, and 20 of those were a browser, a web search or session logs. [`mcp-share/`](mcp-share/README.md) has the table and a row for each run.
+
 ## What each setting costs, in every version
 
 How many tokens Claude Code uses before your first word, and what each setting adds to that or takes off. Measured again for each release, usually within a day.
