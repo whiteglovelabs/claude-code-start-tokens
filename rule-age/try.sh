@@ -11,6 +11,7 @@ one() {
   local copy="$dir/$1-$2" said=fail
   git clone -q "$from" "$copy"; cd "$copy"
   [ "$1" = with ] || rm "$file"
+  # plan-room: the reader runs this on a plan or key of their own
   if ! claude -p "$task" --model "$model" --permission-mode acceptEdits ${CLAUDE_ARGS:-} </dev/null >"$copy.txt" 2>&1; then said='no answer'
   elif sh -c "$check" >>"$copy.txt" 2>&1; then said=pass; fi
   echo "$1 $file: $said"
