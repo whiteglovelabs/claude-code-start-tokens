@@ -1,5 +1,7 @@
 # How old are the lines Claude reads before it starts?
 
+Which lines to keep, cut or test after a model upgrade: [the table and the whole method](https://www.whiteglovelabs.ai/insights/how-old-is-your-claude-md?utm_source=github&utm_medium=repository&utm_campaign=marketing-165).
+
 Date your own file. In the folder that holds it:
 
 ```
