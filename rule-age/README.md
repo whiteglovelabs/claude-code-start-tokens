@@ -6,7 +6,11 @@ Date your own file. In the folder that holds it:
 git blame --line-porcelain CLAUDE.md | awk '/^committer-time /{t=$2} /^\t/{if(/^\t[ \t\r]*$/)next; n++; if(t<1784851200)o++} END{printf "%d of %d lines (%d%%) are older than Claude Opus 5\n",o,n,100*o/n}'
 ```
 
-`1784851200` is July 24, 2026, the day Claude Opus 5 came out. It needs git and nothing else, and sends nothing.
+`1784851200` is July 24, 2026, the day Claude Opus 5 came out. It needs git and nothing else, and sends nothing. To see those lines:
+
+```
+git blame --line-porcelain CLAUDE.md | awk '/^committer-time /{t=$2} /^\t/&&!/^\t[ \t\r]*$/&&t<1784851200{sub(/^\t/,"");print}'
+```
 
 ## In public
 
@@ -29,7 +33,7 @@ On December 27, 2026 we read the root `CLAUDE.md` and `AGENTS.md` of 4,022 repos
 ## Does your file still help?
 
 ```
-bash rule-age/try.sh <git folder> CLAUDE.md claude-opus-5-6 "<a task>" "<command that passes when it is done>"
+bash rule-age/try.sh "<git folder>" CLAUDE.md claude-opus-5-6 "<a task>" "<command that passes when it is done>"
 ```
 
 It gives Claude the task five times with your file and five times without it, on copies, and your own command decides each run. Tried on a small folder with one made-up rule, on Claude Opus 4.5 and on 5.6: 5 of 5 passed with it, 0 of 5 without.

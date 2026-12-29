@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Does what you wrote for Claude still help? The same task, with your file and without it, five times each; your own test decides.
-#   bash rule-age/try.sh <git folder> <file to leave out> <model> "<task>" "<command that passes when the task is done>"
+#   bash rule-age/try.sh "<git folder>" <file to leave out> <model> "<task>" "<command that passes when the task is done>"
 #   Keep that test out of the folder: Claude reads what lies there. CLAUDE_ARGS adds arguments for claude.
 # It works on copies in a new temporary folder, which it names at the end. Each run costs what one such task costs you.
 set -euo pipefail
