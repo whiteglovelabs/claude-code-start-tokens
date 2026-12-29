@@ -6,7 +6,7 @@ Date your own file. In the folder that holds it:
 git blame --line-porcelain CLAUDE.md | awk '/^committer-time /{t=$2} /^\t/{if(/^\t[ \t\r]*$/)next; n++; if(t<1784851200)o++} END{printf "%d of %d lines (%d%%) are older than Claude Opus 5\n",o,n,100*o/n}'
 ```
 
-`1784851200` is July 24, 2026, the day Claude Opus 5 came out. It needs git and nothing else, and sends nothing. In a shallow clone, run `git fetch --unshallow` first, or old lines look new. To see those lines:
+`1784851200` is July 24, 2026, the day Claude Opus 5 came out. It needs git and nothing else, and sends nothing. In a shallow clone, run `git fetch --unshallow` first, or old lines look new. If `CLAUDE.md` is a link to another file, name that file instead. To see those lines:
 
 ```
 git blame --line-porcelain CLAUDE.md | awk '/^committer-time /{t=$2} /^\t/&&!/^\t[ \t\r]*$/&&t<1784851200{sub(/^\t/,"");print}'
